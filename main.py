@@ -5,27 +5,34 @@ from random import randint
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.select import Select
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 from modules.selenium import *
+from dotenv import load_dotenv
+import os
 
 import time
 import webbrowser
 
+# .env 파일 로드
+load_dotenv()
+
 chrome_path = 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe %s'
 
-############# 자동 예매 원하는 설정으로 변경 ##############
+############# 자동 예매 원하는 설정 (.env 파일에서 로드) ##############
 
-member_number = "0000000000" # 회원번호
-password= "password" # 비밀번호
-arrival = "동대구" # 출발지
-departure = "수서" # 도착지
-standard_date = "20240506" # 기준날짜 ex) 20221101
-standard_time = "12" # 기준 시간 ex) 00 - 22 // 2의 배수로 입력
+member_number = os.getenv('MEMBER_NUMBER') # 회원번호
+password = os.getenv('PASSWORD') # 비밀번호
+arrival = os.getenv('ARRIVAL') # 출발지
+departure = os.getenv('DEPARTURE') # 도착지
+standard_date = os.getenv('STANDARD_DATE') # 기준날짜 ex) 20221101
+standard_time = os.getenv('STANDARD_TIME') # 기준 시간 ex) 00 - 22 // 2의 배수로 입력
 
 """
-현재 페이지에 나타난 기차 몇번째 줄부터 몇번째 줄의 기차까지 조회할지 선택 
+현재 페이지에 나타난 기차 몇번째 줄부터 몇번째 줄의 기차까지 조회할지 선택
 """
-from_train_number = 1 # 몇번째 기차부터 조회할지  min = 1, max = 10
-to_train_number = 10 # 몇번째 기차까지 조회할지 min = from_train_number, max = 10
+from_train_number = int(os.getenv('FROM_TRAIN_NUMBER', '1')) # 몇번째 기차부터 조회할지  min = 1, max = 10
+to_train_number = int(os.getenv('TO_TRAIN_NUMBER', '10')) # 몇번째 기차까지 조회할지 min = from_train_number, max = 10
 
 #################################################################
 
@@ -44,7 +51,7 @@ driver = webdriver.Chrome("chromedriver") if int(v1) < 4 else webdriver.Chrome()
 # 이동을 원하는 페이지 주소 입력
 driver.get('https://etk.srail.co.kr/cmc/01/selectLoginForm.do')
 driver.implicitly_wait(15)
-
+time.sleep(3)  # 페이지 로딩 대기
 
 # 회원번호 매핑
 driver.find_element(By.ID, 'srchDvNm01').send_keys(member_number)
@@ -52,10 +59,12 @@ driver.find_element(By.ID, 'srchDvNm01').send_keys(member_number)
 # 비밀번호 매핑
 driver.find_element(By.ID, 'hmpgPwdCphd01').send_keys(password)
 
+time.sleep(1)  # 입력 후 대기
+
 # 확인 버튼 클릭
-driver.find_element(By.XPATH, '/html/body/div/div[4]/div/div[2]/form/\
-    fieldset/div[1]/div[1]/div[2]/div/div[2]/input').click()
-driver.implicitly_wait(5)
+driver.find_element(By.CLASS_NAME, "loginSubmit").click()
+
+time.sleep(2)  # 로그인 처리 대기
 
 driver.get('https://etk.srail.kr/hpg/hra/01/selectScheduleList.do')
 driver.implicitly_wait(5)

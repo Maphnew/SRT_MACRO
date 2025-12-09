@@ -1,0 +1,28 @@
+# 환경 변수 파일 (개인정보 포함)
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# 가상환경
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# ChromeDriver (Selenium 4.x 미만 사용 시)
+chromedriver
+chromedriver.exe
