@@ -10,6 +10,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from modules.selenium import *
 from dotenv import load_dotenv
 import os
+import slack_sdk
 
 import time
 import webbrowser
@@ -34,7 +35,31 @@ standard_time = os.getenv('STANDARD_TIME') # 기준 시간 ex) 00 - 22 // 2의 �
 from_train_number = int(os.getenv('FROM_TRAIN_NUMBER', '1')) # 몇번째 기차부터 조회할지  min = 1, max = 10
 to_train_number = int(os.getenv('TO_TRAIN_NUMBER', '10')) # 몇번째 기차까지 조회할지 min = from_train_number, max = 10
 
+# Slack 설정
+slack_token = os.getenv('SLACK_TOKEN')
+slack_user_id = os.getenv('SLACK_USER_ID')
+slack_channel = os.getenv('SLACK_CHANNEL', 'bot-test')
+
 #################################################################
+
+# Slack 메시지 전송 함수
+def send_slack_notification(message):
+    """Slack으로 알림 메시지 전송"""
+    if not slack_token or not slack_user_id:
+        print("Slack 설정이 없어 알림을 전송하지 않습니다.")
+        return
+
+    try:
+        client = slack_sdk.WebClient(token=slack_token)
+        slack_msg = f'<@{slack_user_id}> {message}'
+
+        response = client.chat_postMessage(
+            channel=slack_channel,
+            text=slack_msg
+        )
+        print("Slack 알림 전송 완료")
+    except Exception as e:
+        print(f"Slack 알림 전송 실패: {e}")
 
 reserved = False
 
@@ -116,6 +141,9 @@ while True:
                 if driver.find_elements(By.ID, 'isFalseGotoMain'):
                     reserved = True
                     print('예약 성공')
+                    # Slack 알림 전송
+                    success_msg = f'🎉 SRT 예약 성공!\n출발지: {arrival}\n도착지: {departure}\n날짜: {standard_date}\n시간: {standard_time}시'
+                    send_slack_notification(success_msg)
                     webbrowser.get(chrome_path).open("https://etk.srail.kr/hpg/hra/02/selectReservationList.do?pageId=TK0102010000")
                     break
 
@@ -136,7 +164,10 @@ while True:
 
                         if driver.find_elements(By.ID, 'isFalseGotoMain'):
                             reserved = True
-                            print('예약 성공')
+                            print('예약 대기 신청 성공')
+                            # Slack 알림 전송
+                            success_msg = f'✅ SRT 예약 대기 신청 성공!\n출발지: {arrival}\n도착지: {departure}\n날짜: {standard_date}\n시간: {standard_time}시'
+                            send_slack_notification(success_msg)
                             webbrowser.get(chrome_path).open("https://etk.srail.kr/hpg/hra/02/selectReservationList.do?pageId=TK0102010000")
                             break
 
