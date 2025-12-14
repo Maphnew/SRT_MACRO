@@ -76,7 +76,7 @@ driver = webdriver.Chrome("chromedriver") if int(v1) < 4 else webdriver.Chrome()
 # 이동을 원하는 페이지 주소 입력
 driver.get('https://etk.srail.co.kr/cmc/01/selectLoginForm.do')
 driver.implicitly_wait(15)
-time.sleep(3)  # 페이지 로딩 대기
+time.sleep(1)  # 페이지 로딩 대기
 
 # 회원번호 매핑
 driver.find_element(By.ID, 'srchDvNm01').send_keys(member_number)
@@ -92,7 +92,7 @@ driver.find_element(By.CLASS_NAME, "loginSubmit").click()
 time.sleep(2)  # 로그인 처리 대기
 
 driver.get('https://etk.srail.kr/hpg/hra/01/selectScheduleList.do')
-driver.implicitly_wait(5)
+driver.implicitly_wait(1)
 
 
 # 출발지 입력
